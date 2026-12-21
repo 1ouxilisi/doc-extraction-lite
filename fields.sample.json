@@ -1,0 +1,57 @@
+{
+  "description": "Lite field config — five fields for a bid / procurement notice. Copy and edit patterns to match your own documents.",
+  "fields": [
+    {
+      "key": "project_name",
+      "label": "项目名称",
+      "required": true,
+      "patterns": [
+        "项目名称[：:]\\s*(.+)",
+        "工程名称[：:]\\s*(.+)",
+        "采购项目[：:]\\s*(.+)"
+      ]
+    },
+    {
+      "key": "purchaser",
+      "label": "采购人",
+      "required": true,
+      "patterns": [
+        "招标人[：:]\\s*(.+)",
+        "采购人[：:]\\s*(.+)",
+        "采购单位[：:]\\s*(.+)"
+      ]
+    },
+    {
+      "key": "budget",
+      "label": "预算金额",
+      "required": false,
+      "patterns": [
+        "预算金额[：:]\\s*([0-9.,]+\\s*(?:万元|元|万)?)",
+        "采购预算[：:]\\s*([0-9.,]+\\s*(?:万元|元|万)?)",
+        "最高限价[：:]\\s*([0-9.,]+\\s*(?:万元|元|万)?)",
+        "预算[：:]\\s*([0-9.,]+\\s*(?:万元|元|万)?)"
+      ]
+    },
+    {
+      "key": "deadline",
+      "label": "截止时间",
+      "required": false,
+      "patterns": [
+        "投标截止时间[：:]\\s*(.+)",
+        "响应截止时间[：:]\\s*(.+)",
+        "递交截止时间[：:]\\s*(.+)",
+        "报名截止时间[：:]\\s*(.+)"
+      ]
+    },
+    {
+      "key": "contact_person",
+      "label": "联系人",
+      "required": false,
+      "patterns": [
+        "项目联系人[：:]\\s*(.+)",
+        "联系人[：:]\\s*(.+)",
+        "经办人[：:]\\s*(.+)"
+      ]
+    }
+  ]
+}
