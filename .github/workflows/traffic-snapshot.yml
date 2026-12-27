@@ -19,12 +19,17 @@ jobs:
 
       - name: Fetch GitHub traffic (last 14 days)
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TRAFFIC_TOKEN: ${{ secrets.TRAFFIC_PAT }}
         run: |
           set -euo pipefail
+          if [ -z "${TRAFFIC_TOKEN:-}" ]; then
+            echo "TRAFFIC_PAT secret is not configured; skipping traffic snapshot."
+            echo "Traffic requires a fine-grained PAT with Administration: read on this repository."
+            exit 0
+          fi
           API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
-          curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${API}/traffic/views" -o /tmp/views.json
-          curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${API}/traffic/clones" -o /tmp/clones.json
+          curl -fsSL -H "Authorization: Bearer ${TRAFFIC_TOKEN}" -H "Accept: application/vnd.github+json" "${API}/traffic/views" -o /tmp/views.json
+          curl -fsSL -H "Authorization: Bearer ${TRAFFIC_TOKEN}" -H "Accept: application/vnd.github+json" "${API}/traffic/clones" -o /tmp/clones.json
 
           python3 - <<'PY'
           import datetime, json, pathlib
