@@ -3,7 +3,7 @@
 A tiny, dependency-free Python field extractor: point it at a plain-text bid notice and get structured JSON back.
 
 This is the free **lite edition** of the Python Document Extraction Toolkit — one script, one template, five fields, standard library only.
-The full toolkit (three templates, CSV output, batch mode, `.docx` / `.pdf` loaders, amount normalization) is here: **[STORE LINK]**
+The full toolkit (three templates, CSV output, batch mode, `.docx` / `.pdf` loaders, amount normalization) is **not on sale yet**. Star or watch this repository to be notified when it goes live.
 
 ## Quick start
 
@@ -76,7 +76,7 @@ To add a field, add one object to the `fields` array. No code changes:
 | `.docx` / `.pdf` | — | optional loaders included |
 | README language | English | Chinese |
 
-Full toolkit: **[STORE LINK]**
+**Full toolkit is not on sale yet** — watch this repository for the launch link.
 
 ## Honest limits
 
