@@ -1,0 +1,71 @@
+name: traffic-snapshot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 12 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch GitHub traffic (last 14 days)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          API="https://api.github.com/repos/${GITHUB_REPOSITORY}"
+          curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${API}/traffic/views" -o /tmp/views.json
+          curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" "${API}/traffic/clones" -o /tmp/clones.json
+
+          python3 - <<'PY'
+          import datetime, json, pathlib
+
+          views = json.load(open('/tmp/views.json'))
+          clones = json.load(open('/tmp/clones.json'))
+          now = datetime.datetime.now(datetime.timezone.utc)
+
+          snapshot = {
+              "fetched_at": now.isoformat(timespec="seconds"),
+              "window_days": 14,
+              "views": {
+                  "count": views.get("count", 0),
+                  "uniques": views.get("uniques", 0),
+                  "by_day": [
+                      {"date": x.get("timestamp", "")[:10], "count": x.get("count", 0), "uniques": x.get("uniques", 0)}
+                      for x in views.get("views", [])
+                  ],
+              },
+              "clones": {
+                  "count": clones.get("count", 0),
+                  "uniques": clones.get("uniques", 0),
+                  "by_day": [
+                      {"date": x.get("timestamp", "")[:10], "count": x.get("count", 0), "uniques": x.get("uniques", 0)}
+                      for x in clones.get("clones", [])
+                  ],
+              },
+          }
+
+          out = pathlib.Path("metrics/traffic.json")
+          out.parent.mkdir(parents=True, exist_ok=True)
+          out.write_text(json.dumps(snapshot, indent=2, ensure_ascii=False) + "\n")
+          print(json.dumps(snapshot, ensure_ascii=False))
+          PY
+
+          if git diff --quiet -- metrics/traffic.json; then
+            echo "traffic snapshot unchanged"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add metrics/traffic.json
+          git commit -m "chore: update traffic snapshot [skip ci]"
+          git push
